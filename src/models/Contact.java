@@ -6,9 +6,21 @@ public class Contact {
     private String phoneNumber;
 
     public Contact(String name, String email, String phoneNumber) {
-        this.name = name;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
+        if (!isValidName(name)) {
+            throw new IllegalArgumentException("Oglitigt namn.");
+        }
+
+        if (!isValidEmail(email)) {
+            throw new IllegalArgumentException("Oglitig e-postadress.");
+        }
+
+        if (!isValidPhoneNumber(phoneNumber)) {
+            throw new IllegalArgumentException("Oglitigt telefonnummer.");
+        }
+
+        this.name = name.strip();
+        this.email = email.strip();
+        this.phoneNumber = phoneNumber.strip();
     }
 
     public String getName() {
@@ -35,5 +47,36 @@ public class Contact {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public static boolean isValidName(String name) {
+        if (name == null || name.strip().isEmpty()) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    public static boolean isValidEmail(String email) {
+        if (email == null || !email.contains("@")) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    public static boolean isValidPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.strip().isEmpty()) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    public boolean isValid() {
+        if (isValidName(name) && isValidEmail(email) && isValidPhoneNumber(phoneNumber)) {
+            return true;
+        }
+        return false;
     }
 }

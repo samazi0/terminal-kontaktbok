@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.io.IOException;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
 
 public class Main {
     Scanner input = new Scanner(System.in);
@@ -16,67 +17,58 @@ public class Main {
     Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     void main() {
-        boolean running = true;
-
         loadContacts();
 
+        boolean running = true;
         while (running) {
-            showMenu();
-            String menuChoice = input.nextLine().strip();
+            printMainMenu();
+            int menuChoice = readInt("Val: ");
 
             switch (menuChoice) {
-                case "1" -> createContact();
-                case "2" -> showContacts();
-                case "0" -> {
-                    IO.println("Tack och hejdå!");
-                    running = false;
-                }
+                case 1 -> createContact();
+                case 2 -> showContacts();
+                case 0 -> running = false;
                 default -> IO.println("Okänt menyval: " + menuChoice);
             }
 
             if (running) {
-                IO.print("Tryck ENTER för att fortsätta...");
-                input.nextLine();
+                readLine("Tryck ENTER för att fortsätta...");
             }
         }
     }
 
-    void showMenu() {
+    void printMainMenu() {
         IO.print("\033[H\033[2J");
         IO.println("=== Kontaktbok ===");
         IO.println("1. Skapa en ny kontakt");
         IO.println("2. Visa alla kontakter");
         IO.println("0. Avsluta");
-        IO.print("Val: ");
     }
 
     void createContact() {
         IO.print("\033[H\033[2J");
         IO.println("=== Skapa en ny kontakt ===");
-        IO.print("Namn: ");
-        String name = input.nextLine();
-        IO.print("E-post: ");
-        String email = input.nextLine();
-        IO.print("Telefonnummer: ");
-        String phoneNumber = input.nextLine();
+
+        String name = readName("Namn: ");
+        String email = readEmail("E-post: ");
+        String phoneNumber = readPhoneNumber("Telefonnummer: ");
 
         Contact contact = new Contact(name, email, phoneNumber);
         contacts.add(contact);
         saveContacts();
 
+        IO.println();
         IO.println("Ny kontakt skapad!");
         IO.println("Namn: " + contact.getName() + ", E-post: " + contact.getEmail() + ", Telefonnummer: " + contact.getPhoneNumber());
     }
 
     void showContacts() {
-        boolean running = true;
-
-        while (running) {
+        while (true) {
             IO.print("\033[H\033[2J");
             IO.println("=== Alla dina kontakter ===");
 
             if (contacts.isEmpty()) {
-                IO.println("Du har inga kontakter");
+                IO.println("Du har inga kontakter.");
                 return;
             }
 
@@ -88,15 +80,13 @@ public class Main {
             IO.println("");
             IO.println("Skriv index siffran på en specifik kontakt för att se alla dess detaljer");
             IO.println("Välj 0 för att gå tillbaka till huvudmeny...");
-            IO.print("Val: ");
-
-            int choice = input.nextInt();
-            input.nextLine();
+            int choice = readInt("Val: ");
 
             if (choice == 0) {
                 return;
             }
 
+            // TODO: Try Catch(IndexOutOfBoundsException)
             Contact contact = contacts.get(choice - 1);
             showContactDetails(contact);
         }
@@ -104,21 +94,17 @@ public class Main {
 
     void showContactDetails(Contact contact) {
         boolean running = true;
-
         while (running) {
             IO.print("\033[H\033[2J");
             IO.println(contact.getName() + " | " + contact.getEmail() + " | " + contact.getPhoneNumber());
-            IO.println("");
+            IO.println();
 
             IO.println("1. Redigera/ändra namn");
             IO.println("2. Redigera/ändra E-post");
             IO.println("3. Redigera/ändra Telefonnummer");
             IO.println("4. Ta bort (radera) kontakt");
             IO.println("0. Gå tillbaka till alla kontakter");
-            IO.print("Val: ");
-
-            int menuChoice = input.nextInt();
-            input.nextLine();
+            int menuChoice = readInt("Val: ");
 
             switch (menuChoice) {
                 case 1 -> editContact(contact, "name");
@@ -135,8 +121,7 @@ public class Main {
             }
 
             if (running) {
-                IO.print("Tryck ENTER för att fortsätta...");
-                input.nextLine();
+                readLine("Tryck ENTER för att fortsätta...");
             }
         }
     }
@@ -146,27 +131,20 @@ public class Main {
             IO.print("\033[H\033[2J");
             IO.println(contact.getName() + " | " + contact.getEmail() + " | " + contact.getPhoneNumber());
 
-            IO.print("Är du säker på att du vill ta bort den här kontakten? (ja/nej): ");
-            String answer = input.nextLine();
+            boolean answer = readYesNo("Är du säker på att du vill ta bort den här kontakten? (ja/nej): ");
 
-            if (answer.equalsIgnoreCase("ja")) {
+            if (answer) {
                 // Remove the contact
                 contacts.remove(contact);
                 saveContacts();
-                IO.println("");
+                IO.println();
                 IO.println("Kontakten är nu borttagen!");
-                IO.println("Tryck ENTER för att fortsätta...");
-                input.nextLine();
+                readLine("Tryck ENTER för att fortsätta...");
                 break;
-            } else if (answer.equalsIgnoreCase("nej")) {
+            } else {
                 // Cancel removing of contact
                 IO.println("Du har valt att inte ta bort kontakten");
                 break;
-            } else {
-                // Unknown choice
-                IO.println("Okänt val: " + answer);
-                IO.println("Tryck ENTER för att försöka igen...");
-                input.nextLine();
             }
         }
     }
@@ -177,22 +155,19 @@ public class Main {
         switch (editType) {
             case "name" -> {
                 IO.println("Nuvarande namn: " + contact.getName());
-                IO.print("Ändra/Byt namn till: ");
-                String updatedName = input.nextLine();
+                String updatedName = readName("Ändra namn till: ");
                 contact.setName(updatedName);
                 IO.println("Namn har nu ändrats!");
             }
             case "email" -> {
                 IO.println("Nuvarande e-post: " + contact.getEmail());
-                IO.print("Ändra/Byt e-post till: ");
-                String updatedEmail = input.nextLine();
+                String updatedEmail = readEmail("Ändra e-post till: ");
                 contact.setEmail(updatedEmail);
                 IO.println("E-post har nu ändrats!");
             }
             case "phoneNumber" -> {
                 IO.println("Nuvarande telefonnummer: " + contact.getPhoneNumber());
-                IO.print("Ändra/Byt telefonnummer till: ");
-                String updatedPhoneNumber = input.nextLine();
+                String updatedPhoneNumber = readPhoneNumber("Ändra telefonnummer till: ");
                 contact.setPhoneNumber(updatedPhoneNumber);
                 IO.println("Telefonnummer har nu ändrats!");
             }
@@ -213,11 +188,27 @@ public class Main {
             String fileTextContent = Files.readString(file);
             Contact[] array = gson.fromJson(fileTextContent, Contact[].class);
 
+            if (array == null) {
+                return;
+            }
+
+            int skipped = 0;
             for (Contact contact : array) {
-                contacts.add(contact);
+                if (contact.isValid()) {
+                    contacts.add(contact);
+                } else {
+                    skipped++;
+                }
+            }
+
+            IO.println("Läste in " + contacts.size() + " kontakter.");
+            if (skipped > 0) {
+                IO.println("Hoppade över " + skipped + " kontakter med ogiltiga värden.");
             }
         } catch (IOException e) {
             IO.println("Lyckades inte läsa in JSON filen");
+        } catch (JsonSyntaxException e) {
+            IO.println("Filen följer inte JSON syntax och lästes inte in");
         }
     }
 
@@ -227,5 +218,78 @@ public class Main {
         } catch (IOException e) {
             IO.println("Lyckades inte spara kontakten eller ändringen av kontakten");
         }
+    }
+
+    String readLine(String message) {
+        IO.print(message);
+        return input.nextLine().strip();
+    }
+
+    int readInt(String message) {
+        while (true) {
+            String number = readLine(message);
+
+            try {
+                return Integer.parseInt(number);
+            } catch (NumberFormatException e) {
+                IO.println("Skriv ett heltal.");
+            }
+        }
+    }
+
+    boolean readYesNo(String message) {
+        while (true) {
+            String answer = readLine(message);
+
+            if (answer.equalsIgnoreCase("ja")) {
+                return true;
+            } else if (answer.equalsIgnoreCase("nej")) {
+                return false;
+            } else {
+                IO.println("Svara ja eller nej.");
+            }
+        }
+    }
+
+    String readName(String message) {
+        while (true) {
+            String name = readLine(message);
+            if (Contact.isValidName(name)) {
+                return name;
+            }
+            IO.println("Namn får inte vara tomt.");
+        }
+    }
+
+    String readEmail(String message) {
+        while (true) {
+            String email = readLine(message);
+            if (!Contact.isValidEmail(email)) {
+                IO.println("E-post måste innehålla @");
+            } else if (findContactByEmail(email) != null) {
+                IO.println("Det finns redan en kontakt med denna e-postadress.");
+            } else {
+                return email;
+            }
+        }
+    }
+
+    String readPhoneNumber(String message) {
+        while (true) {
+            String phoneNumber = readLine(message);
+            if (Contact.isValidPhoneNumber(phoneNumber)) {
+                return phoneNumber;
+            }
+            IO.println("Skriv ett giltigt telefonnummer.");
+        }
+    }
+
+    Contact findContactByEmail(String email) {
+        for (Contact contact : contacts) {
+            if (contact.getEmail().equalsIgnoreCase(email)) {
+                return contact;
+            }
+        }
+        return null;
     }
 }
