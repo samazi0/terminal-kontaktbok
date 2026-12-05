@@ -19,20 +19,15 @@ public class Main {
     void main() {
         loadContacts();
 
-        boolean running = true;
-        while (running) {
+        while (true) {
             printMainMenu();
             int menuChoice = readInt("Val: ");
 
             switch (menuChoice) {
                 case 1 -> createContact();
                 case 2 -> showContacts();
-                case 0 -> running = false;
-                default -> IO.println("Okänt menyval: " + menuChoice);
-            }
-
-            if (running) {
-                readLine("Tryck ENTER för att fortsätta...");
+                case 0 -> { return; }
+                default -> readLine("OKÄNT MENYVAL: Tryck ENTER för att försöka igen...");
             }
         }
     }
@@ -57,9 +52,11 @@ public class Main {
         contacts.add(contact);
         saveContacts();
 
-        IO.println();
+        IO.print("\033[H\033[2J");
         IO.println("Ny kontakt skapad!");
-        IO.println("Namn: " + contact.getName() + ", E-post: " + contact.getEmail() + ", Telefonnummer: " + contact.getPhoneNumber());
+        IO.println("Namn: " + contact.getName() + " | E-post: " + contact.getEmail() + " | Telefonnummer: " + contact.getPhoneNumber());
+        IO.println();
+        readLine("Tryck ENTER för att fortsätta...");
     }
 
     void showContacts() {
@@ -69,6 +66,7 @@ public class Main {
 
             if (contacts.isEmpty()) {
                 IO.println("Du har inga kontakter.");
+                readLine("Tryck ENTER för att fortsätta...");
                 return;
             }
 
@@ -77,32 +75,27 @@ public class Main {
                 IO.println((i + 1) + ". " + contact.getName());
             }
 
-            IO.println("");
-            IO.println("Skriv index siffran på en specifik kontakt för att se alla dess detaljer");
-            IO.println("Välj 0 för att gå tillbaka till huvudmeny...");
-            int choice = readInt("Val: ");
-
+            IO.println("0. Gå tillbaka till huvudmeny");
+            int choice = readContact("Val: ");
             if (choice == 0) {
                 return;
             }
-
-            // TODO: Try Catch(IndexOutOfBoundsException)
-            Contact contact = contacts.get(choice - 1);
+            int index = choice - 1;
+            Contact contact = contacts.get(index);
             showContactDetails(contact);
         }
     }
 
     void showContactDetails(Contact contact) {
-        boolean running = true;
-        while (running) {
+        while (true) {
             IO.print("\033[H\033[2J");
             IO.println(contact.getName() + " | " + contact.getEmail() + " | " + contact.getPhoneNumber());
             IO.println();
 
-            IO.println("1. Redigera/ändra namn");
-            IO.println("2. Redigera/ändra E-post");
-            IO.println("3. Redigera/ändra Telefonnummer");
-            IO.println("4. Ta bort (radera) kontakt");
+            IO.println("1. Ändra namn");
+            IO.println("2. Ändra e-post");
+            IO.println("3. Ändra telefonnummer");
+            IO.println("4. Ta bort kontakt");
             IO.println("0. Gå tillbaka till alla kontakter");
             int menuChoice = readInt("Val: ");
 
@@ -113,40 +106,34 @@ public class Main {
                 case 4 -> {
                     removeContact(contact);
                     if (!contacts.contains(contact)) {
-                        running = false;
+                        return;
                     }
                 }
-                case 0 -> running = false;
-                default -> IO.println("Okänt menyval: " + menuChoice);
-            }
-
-            if (running) {
-                readLine("Tryck ENTER för att fortsätta...");
+                case 0 -> { return; }
+                default -> readLine("OKÄNT MENYVAL: Tryck ENTER för att försöka igen...");
             }
         }
     }
 
     void removeContact(Contact contact) {
-        while (true) {
-            IO.print("\033[H\033[2J");
-            IO.println(contact.getName() + " | " + contact.getEmail() + " | " + contact.getPhoneNumber());
+        IO.print("\033[H\033[2J");
+        IO.println(contact.getName() + " | " + contact.getEmail() + " | " + contact.getPhoneNumber());
 
-            boolean answer = readYesNo("Är du säker på att du vill ta bort den här kontakten? (ja/nej): ");
+        boolean answer = readYesNo("Är du säker på att du vill ta bort den här kontakten? (ja/nej): ");
 
-            if (answer) {
-                // Remove the contact
-                contacts.remove(contact);
-                saveContacts();
-                IO.println();
-                IO.println("Kontakten är nu borttagen!");
-                readLine("Tryck ENTER för att fortsätta...");
-                break;
-            } else {
-                // Cancel removing of contact
-                IO.println("Du har valt att inte ta bort kontakten");
-                break;
-            }
+        if (answer) {
+            // Remove the contact
+            contacts.remove(contact);
+            saveContacts();
+            IO.println();
+            IO.println("Kontakten är nu borttagen!");
+            readLine("Tryck ENTER för att fortsätta...");
+        } else {
+            // Cancel removing of contact
+            IO.println("Du har valt att inte ta bort kontakten.");
+            readLine("Tryck ENTER för att fortsätta...");
         }
+        return;
     }
 
     void editContact(Contact contact, String editType) {
@@ -176,7 +163,8 @@ public class Main {
             }
         }
         saveContacts();
-        IO.println("");
+        IO.println();
+        readLine("Tryck ENTER för att fortsätta...");
     }
 
     void loadContacts() {
@@ -281,6 +269,24 @@ public class Main {
                 return phoneNumber;
             }
             IO.println("Skriv ett giltigt telefonnummer.");
+        }
+    }
+
+    int readContact(String message) {
+        while (true) {
+            int contactNumber = readInt(message);
+
+            if (contactNumber == 0) {
+                return contactNumber;
+            }
+
+            try {
+                int index = contactNumber - 1;
+                Contact contact = contacts.get(index);
+                return contactNumber;
+            } catch (IndexOutOfBoundsException e) {
+                IO.println("Oglitigt val!");
+            }
         }
     }
 
