@@ -36,17 +36,21 @@ public class Contact {
     }
 
     public void setName(String name) {
-        this.name = name;
+        if (isValidName(name)) {
+            this.name = name;
+        }
     }
 
     public void setEmail(String email) {
-        if (!email.isBlank() && email.contains("@")) {
+        if (isValidEmail(email)) {
             this.email = email;
         }
     }
 
     public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
+        if (isValidPhoneNumber(phoneNumber)) {
+            this.phoneNumber = phoneNumber;
+        }
     }
 
     public static boolean isValidName(String name) {

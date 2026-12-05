@@ -9,12 +9,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 
 public class Main {
-    Scanner input = new Scanner(System.in);
-    ArrayList<Contact> contacts = new ArrayList<>();
+    private final Scanner input = new Scanner(System.in);
+    private final ArrayList<Contact> contacts = new ArrayList<>();
 
     // Related to loading and saving to JSON file
-    Path file = Path.of("contacts.json");
-    Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final Path file = Path.of("contacts.json");
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     void main() {
         loadContacts();
