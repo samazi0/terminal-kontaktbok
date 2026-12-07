@@ -76,12 +76,12 @@ public class Main {
             }
 
             IO.println("0. Gå tillbaka till huvudmeny");
-            int choice = readContact("Val: ");
-            if (choice == 0) {
+            Contact contact = readContact("Val: ");
+
+            if (contact == null) {
                 return;
             }
-            int index = choice - 1;
-            Contact contact = contacts.get(index);
+
             showContactDetails(contact);
         }
     }
@@ -272,18 +272,17 @@ public class Main {
         }
     }
 
-    int readContact(String message) {
+    Contact readContact(String message) {
         while (true) {
             int contactNumber = readInt(message);
 
             if (contactNumber == 0) {
-                return contactNumber;
+                return null;
             }
 
             try {
                 int index = contactNumber - 1;
-                Contact contact = contacts.get(index);
-                return contactNumber;
+                return contacts.get(index);
             } catch (IndexOutOfBoundsException e) {
                 IO.println("Oglitigt val!");
             }
